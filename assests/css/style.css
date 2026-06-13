@@ -1,0 +1,30 @@
+body{
+    background-color: antiquewhite;
+}
+
+.card-hearder h2{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    
+}
+
+.card .card-hearder{
+    background-color: green;
+}
+
+.card .card-body{
+    background-color: darksalmon;
+}
+
+.spinner{
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100%;
+    background-color: rgba(red, green, blue, .75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
