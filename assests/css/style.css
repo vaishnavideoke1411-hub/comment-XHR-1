@@ -2,14 +2,15 @@ body{
     background-color: antiquewhite;
 }
 
-.card-hearder h2{
+.card-header h2{
+    height: 50px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     
 }
 
-.card .card-hearder{
+.card .card-header{
     background-color: green;
 }
 

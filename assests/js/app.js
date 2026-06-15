@@ -10,9 +10,10 @@ const UpdateComment = document.getElementById('UpdateComment')
 const spinner = document.getElementById('spinner')
 const cardContainer = document.getElementById('cardContainer')
 
-let BASE_URL = `https://jsonplaceholder.typicode.com`
 
 let CommentArr = []
+
+let BASE_URL = `https://jsonplaceholder.typicode.com`
 
 function snackbar(msg , icon){
     swal.fire({
@@ -47,16 +48,16 @@ function fetchComment(arr){
 
     arr.forEach(ele => {
         result += ` 
-            <div class="col-md-6 my-4" id='${ele.id}'>
+            <div class="col-md-6 my-4" id=${ele.id}>
                 <div class="card h-100">
-                    <div class="card header text-center">
+                    <div class="card-header text-center">
                         <h2>${ele.name}</h2>
                     </div>
 
                     <div class="card-body ">
                         <h4>EMAIL : ${ele.email}</h4>
 
-                        <ps> COMMENTS : ${ele.body}</p>
+                        <p> COMMENTS : ${ele.body}</p>
 
                     </div>
 
@@ -65,7 +66,7 @@ function fetchComment(arr){
                             Edit
                         </button>
 
-                        <button class="btn btn-sm btn-outline-success" onclick = "onRemove(this)">
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick = "onRemove(this)">
                             Remove
                         </button>
                     </div>
@@ -83,14 +84,16 @@ function onSubmit(ele){
     ele.preventDefault()
     spinner.classList.remove('d-none')
 
+    let Post_url = `${BASE_URL}/comments`
+
     let newObj = {
-        userId : userId.value ,
+        postId : userId.value ,
         name : name.value ,
         email : email.value ,
         body : body.value
     }
 
-    let Post_url = `${BASE_URL}/comments`
+    CommentArr.unshift(newObj)
 
     let xhr = new XMLHttpRequest()
 
@@ -100,9 +103,9 @@ function onSubmit(ele){
 
     xhr.onload = function(){
         if(xhr.status >= 200 && xhr.status <= 299){
-            let res = JSON.parse(xhr.response)
+            let response = JSON.parse(xhr.response) 
 
-            createNewcard(newObj , res)
+            createNewcard(newObj , response)
         }else{
             snackbar(xhr , 'error')
         }
@@ -112,12 +115,12 @@ function onSubmit(ele){
 function createNewcard(newObj , res){
     let div = document.createElement('div')
 
-    div.className = 'col-md-6 my-4'
+    div.className = 'col-md-6'
     div.id = res.id
 
     div.innerHTML = `
             <div class="card h-100">
-                    <div class="card header text-center">
+                    <div class="card-header text-center">
                         <h2>${newObj.name}</h2>
                     </div>
 
@@ -133,7 +136,7 @@ function createNewcard(newObj , res){
                             Edit
                         </button>
 
-                        <button class="btn btn-sm btn-outline-success" onclick = "onRemove(this)">
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick = "onRemove(this)">
                             Remove
                         </button>
                     </div>
@@ -143,7 +146,7 @@ function createNewcard(newObj , res){
     cardContainer.prepend(div)
     inputForm.reset()
 
-    snackbar(`The New Comment Id ${res.id} is Added Successfully...! ',' success`)
+    snackbar(`The New Comment Id ${res.id} is Added Successfully...!`, 'success')
 
     spinner.classList.add('d-none')
 }
@@ -155,11 +158,11 @@ function onEdit(ele){
 
     localStorage.setItem('EditID' , EditID)
 
-    let Get_url = `${BASE_URL}/comments/${EditID}`
+    let Post_url = `${BASE_URL}/comments/${EditID}`
 
     let xhr = new XMLHttpRequest()
 
-    xhr.open('GET' , Get_url)
+    xhr.open('GET' , Post_url)
 
     xhr.send(null)
 
@@ -170,7 +173,7 @@ function onEdit(ele){
             name.value = editObj.name
             email.value = editObj.email
             body.value = editObj.body
-            userId.value = editObj.userId
+            userId.value = editObj.postId
 
             AddComment.classList.add('d-none')
             UpdateComment.classList.remove('d-none')
@@ -185,10 +188,10 @@ function onEdit(ele){
 function onUpdate() {
     spinner.classList.remove('d-none')
 
-    let updateId = localStorage.getItem('EditId')
+    let updateId = localStorage.getItem('EditID')
 
     let updateObj = {
-        userId :userId.value,
+        postId :userId.value,
         name : name.value ,
         email : email.value,
         body : body.value,
@@ -199,16 +202,19 @@ function onUpdate() {
 
     let xhr = new XMLHttpRequest()
 
-    xhr.open('PUT' , PUT_Url)
+    xhr.open('PUT',PUT_Url)
 
-    xhr.send(updateObj)
+    xhr.send(JSON.stringify(updateObj))
 
     xhr.onload = function(){
         if(xhr.status >= 200 && xhr.status <=299){
             let div = document.getElementById(updateId)
             let h2 = div.querySelector('.card-header h2')
 
-            h2.innerText = updateObj.email
+            h2.innerText = updateObj.name
+
+            let h4 = div.querySelector('.card-body h4')
+            h4.innerText = updateObj.email
 
             let p = div.querySelector('.card-body p')
 
@@ -219,7 +225,7 @@ function onUpdate() {
             AddComment.classList.remove('d-none')
             UpdateComment.classList.add('d-none')
 
-            snackbar(`The Comment id ${updateId}is Updated Successfully...! ',' success`)
+            snackbar(`The Comment id ${updateId}is Updated Successfully...!`  , 'success')
         }else{
             snackbar(xhr , 'error')
         }
@@ -232,17 +238,16 @@ function onRemove(ele){
 
     let delete_url = `${BASE_URL}/comments/${removeID}`
 
-    swal.fire({
-        title : `Are You Sure To Delete Comment ${removeID}`,
-        text : 'You Won Npt Be Able To Revert This...!',
-        icon : 'Warning',
-        showCancelButton : true ,
-        confirmButtonColor : '#2284e0',
-        cancleButtonColor : 'rgb(224, 44, 44)',
-        confirmButtonText : 'Yes , Delete it...!'
-
-    }).then((result) => {
-        if(result.isConfirmed){
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, delete it!"
+        }).then((result) => {
+        if (result.isConfirmed){
             spinner.classList.remove('d-none')
 
             let xhr = new XMLHttpRequest()
@@ -258,7 +263,7 @@ function onRemove(ele){
                 if(xhr.status >= 200 && xhr.status <= 299){
                     ele.closest('.col-md-6').remove()
 
-                    snackbar(`The Comment Id ${removeID} is Removed Successfully...! ',' success`)
+                    snackbar(`The Comment Id ${removeID} is Removed Successfully...! `, 'success')
                 }else{
                     snackbar(xhr, 'error')
                 }
